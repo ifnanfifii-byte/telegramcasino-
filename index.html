@@ -208,3 +208,141 @@
           const s1 = document.getElementById("r1").innerText;
           const s2 = document.getElementById("r2").innerText;
 
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+  let balance = parseInt(localStorage.getItem('casino_bal')) || 1000;
+  function updateBalance(amount) {
+    balance += amount;
+    localStorage.setItem('casino_bal', balance);
+    document.getElementById('balance').innerText = balance;
+  }
+  function resetBalance() { balance = 1000; updateBalance(0); }
+  updateBalance(0);
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  let aviatorRunning = false, aviatorMult = 1.0, aviatorInterval, crashPoint = 1.0, currentAviatorBet = 0;
+  function handleAviator() {
+    const btn = document.getElementById('aviator-btn'), msg = document.getElementById('aviator-msg'), multEl = document.getElementById('multiplier'), plane = document.getElementById('plane');
+    if (!aviatorRunning) {
+      const bet = parseInt(document.getElementById('aviator-bet').value);
+      if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
+      updateBalance(-bet); currentAviatorBet = bet; aviatorRunning = true; aviatorMult = 1.00;
+      crashPoint = (Math.random() < 0.15) ? 1.02 : (1 + Math.random() * 4.5).toFixed(2);
+      multEl.classList.remove('crashed'); btn.innerText = "Cash Out"; btn.classList.add('cashout-btn'); msg.innerText = "Flying...";
+      aviatorInterval = setInterval(() => {
+        aviatorMult = +(aviatorMult + 0.03 * aviatorMult).toFixed(2);
+        multEl.innerText = aviatorMult.toFixed(2) + "x";
+        plane.style.transform = `translate(${Math.min(aviatorMult * 15, 90)}px, -${Math.min(aviatorMult * 8, 40)}px)`;
+        if (aviatorMult >= crashPoint) {
+          clearInterval(aviatorInterval); aviatorRunning = false; multEl.classList.add('crashed');
+          multEl.innerText = "CRASH @ " + aviatorMult.toFixed(2) + "x"; plane.style.transform = "translate(0,0)";
+          btn.innerText = "Bet"; btn.classList.remove('cashout-btn'); msg.innerText = "You lost " + currentAviatorBet;
+        }
+      }, 100);
+    } else {
+      clearInterval(aviatorInterval); aviatorRunning = false;
+      const win = Math.floor(currentAviatorBet * aviatorMult); updateBalance(win);
+      plane.style.transform = "translate(0,0)"; btn.innerText = "Bet"; btn.classList.remove('cashout-btn');
+      msg.innerText = `Cashed out at ${aviatorMult.toFixed(2)}x! Won +${win}`;
+    }
+  }
+
+  const symbols = new Array("🍒", "🍋", "🍉", "🔔", "⭐", "💎");
+  function spinSlots() {
+    const bet = parseInt(document.getElementById('slots-bet').value), msg = document.getElementById('slots-msg');
+    if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
+    updateBalance(-bet);
+    const btn = document.getElementById('slots-btn'); btn.disabled = true; msg.innerText = "Spinning...";
+    let ticks = 0;
+    const spinAnim = setInterval(() => {
+      document.getElementById('reel1').innerText = symbols.at(Math.floor(Math.random() * symbols.length));
+      document.getElementById('reel2').innerText = symbols.at(Math.floor(Math.random() * symbols.length));
+      document.getElementById('reel3').innerText = symbols.at(Math.floor(Math.random() * symbols.length));
+      ticks++;
+      if (ticks > 12) {
+        clearInterval(spinAnim);
+        const r1 = document.getElementById('reel1').innerText, r2 = document.getElementById('reel2').innerText, r3 = document.getElementById('reel3').innerText;
+        if (r1 === r2 && r2 === r3) { const win = bet * 10; updateBalance(win); msg.innerText = `JACKPOT! Won +${win}`; }
+        else if (r1 === r2 || r2 === r3 || r1 === r3) { const win = bet * 2; updateBalance(win); msg.innerText = `Pair! Won +${win}`; }
+        else { msg.innerText = "No match. Try again!"; }
+        btn.disabled = false;
+      }
+    }, 80);
+  }
+
+  let selectedKeno = new Array();
+  const kenoGrid = document.getElementById('keno-grid');
+  for (let i = 1; i <= 20; i++) {
+    const div = document.createElement('div'); div.className = 'keno-num'; div.innerText = i;
+    div.onclick = () => {
+      div.classList.remove('hit', 'miss');
+      if (selectedKeno.includes(i)) { selectedKeno = selectedKeno.filter(n => n !== i); div.classList.remove('selected'); }
+      else if (selectedKeno.length < 5) { selectedKeno.push(i); div.classList.add('selected'); }
+    };
+    kenoGrid.appendChild(div);
+  }
+  function playKeno() {
+    const bet = parseInt(document.getElementById('keno-bet').value), msg = document.getElementById('keno-msg');
+    if (selectedKeno.length === 0) { msg.innerText = "Pick at least 1 number!"; return; }
+    if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
+    updateBalance(-bet);
+    document.querySelectorAll('.keno-num').forEach(el => el.classList.remove('hit', 'miss'));
+    let drawn = new Array();
+    while (drawn.length < 5) { let r = Math.floor(Math.random() * 20) + 1; if (!drawn.includes(r)) drawn.push(r); }
+    let hits = 0;
+    document.querySelectorAll('.keno-num').forEach(el => {
+      const num = parseInt(el.innerText);
+      if (drawn.includes(num)) { if (selectedKeno.includes(num)) { el.classList.add('hit'); hits++; } else { el.classList.add('miss'); } }
+    });
+    const mults = new Array(0, 1.5, 3, 6, 15, 50);
+    const win = Math.floor(bet * mults.at(hits));
+    if (win > 0) { updateBalance(win); msg.innerText = `${hits} Hits! Won +${win}`; }
+    else { msg.innerText = `${hits} Hits. Better luck next time!`; }
+  }
+
+  function generateBingoCard() {
+    let nums = new Array();
+    while (nums.length < 25) { let r = Math.floor(Math.random() * 50) + 1; if (!nums.includes(r)) nums.push(r); }
+    nums.splice(12, 1, "FREE"); return nums;
+  }
+  function renderBingo(card, drawn) {
+    if (!drawn) drawn = new Array();
+    const grid = document.getElementById('bingo-grid'); grid.innerHTML = '';
+    card.forEach(val => {
+      const cell = document.createElement('div'); cell.className = 'bingo-cell'; cell.innerText = val;
+      if (val === "FREE" || drawn.includes(val)) cell.classList.add('marked');
+      grid.appendChild(cell);
+    });
+  }
+  renderBingo(generateBingoCard());
+  function playBingo() {
+    const bet = parseInt(document.getElementById('bingo-bet').value), msg = document.getElementById('bingo-msg');
+    if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
+    updateBalance(-bet);
+    const card = generateBingoCard();
+    let drawn = new Array();
+    while (drawn.length < 22) { let r = Math.floor(Math.random() * 50) + 1; if (!drawn.includes(r)) drawn.push(r); }
+    renderBingo(card, drawn);
+    document.getElementById('drawn-balls').innerHTML = drawn.map(n => `<span class="ball">${n}</span>`).join('');
+    const marked = card.map(v => v === "FREE" || drawn.includes(v));
+    const lines = new Array(
+      new Array(0,1,2,3,4), new Array(5,6,7,8,9), new Array(10,11,12,13,14), new Array(15,16,17,18,19), new Array(20,21,22,23,24),
+      new Array(0,5,10,15,20), new Array(1,6,11,16,21), new Array(2,7,12,17,22), new Array(3,8,13,18,23), new Array(4,9,14,19,24),
+      new Array(0,6,12,18,24), new Array(4,8,12,16,20)
+    );
+    if (lines.some(line => line.every(idx => marked.at(idx)))) {
+      const win = bet * 5; updateBalance(win); msg.innerText = `BINGO! You won +${win}!`;
+    } else { msg.innerText = "No Bingo line this draw."; }
+  }
+</script>
+</body>
+</html>
