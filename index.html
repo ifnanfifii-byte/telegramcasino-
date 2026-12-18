@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Mini Game</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h2 id="welcome">Welcome, Player!</h2>
+  <div class="card">
+    <p>Balance: <strong id="balance">1000</strong> Coins</p>
+    <button onclick="playRound()">Bet 100 Coins</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      document.getElementById("welcome").innerText =
+        "Welcome, " + tg.initDataUnsafe.user.first_name + "!";
+    }
+
+    let balance = 1000;
+
+    function playRound() {
+      if (balance < 100) {
+        document.getElementById("result").innerText = "Not enough coins!";
+        return;
+      }
+      balance -= 100;
+      const win = Math.random() < 0.5;
+      if (win) {
+        balance += 200;
+        document.getElementById("result").innerText = "You won 200 coins!";
+      } else {
+        document.getElementById("result").innerText = "You lost! Try again.";
+      }
+      document.getElementById("balance").innerText = balance;
+    }
+  </script>
+</body>
+</html>
