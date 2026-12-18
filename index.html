@@ -1,368 +1,57 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Telegram Casino</title>
+  <title>Ifnan Bet</title>
   <script src="https://telegram.org"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; padding: 14px; text-align: center; }
-    .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; }
-    .balance-box { background: #0f172a; padding: 6px 12px; border-radius: 8px; color: #fbbf24; font-weight: bold; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 12px; user-select: none; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #334155; }
+    .balance-box { font-size: 18px; font-weight: bold; color: #38bdf8; }
     .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
-    .tab { background: #1e293b; color: #94a3b8; border: none; padding: 10px 4px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
-    .tab.active { background: #3b82f6; color: #ffffff; }
-    .game-panel { display: none; background: #1e293b; padding: 16px; border-radius: 14px; }
-    .game-panel.active { display: block; }
-    .bet-bar { display: flex; justify-content: center; gap: 8px; margin: 12px 0; align-items: center; }
-    input[type="number"] { width: 90px; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; text-align: center; font-size: 16px; }
-    .btn { background: #22c55e; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 8px; }
+    .tab-btn { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 10px 4px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: #3b82f6; color: #ffffff; border-color: #60a5fa; }
+    .game-section { display: none; background: #1e293b; padding: 16px; border-radius: 14px; border: 1px solid #334155; }
+    .game-section.active { display: block; }
+    .controls { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+    input[type="number"] { width: 90px; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-weight: bold; font-size: 15px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; color: #fff; background: #10b981; }
     .btn:disabled { background: #475569; cursor: not-allowed; }
-    .btn-cashout { background: #f59e0b; }
-    .status { margin-top: 10px; min-height: 22px; font-weight: 600; color: #38bdf8; }
-
-    /* Aviator */
-    .aviator-screen { background: #020617; height: 150px; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 10px; border: 1px solid #334155; }
-    .multiplier { font-size: 40px; font-weight: 800; color: #22c55e; }
-    .crashed { color: #ef4444; }
-
-    /* Slots */
-    .reels { display: flex; justify-content: center; gap: 10px; margin: 16px 0; }
-    .reel { width: 75px; height: 75px; background: #0f172a; border: 2px solid #3b82f6; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 38px; }
-
-    /* Keno */
-    .keno-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
-    .keno-cell { background: #0f172a; padding: 10px 0; border-radius: 8px; font-weight: bold; cursor: pointer; border: 1px solid #334155; user-select: none; }
-    .keno-cell.picked { background: #3b82f6; border-color: #60a5fa; }
-    .keno-cell.drawn { background: #f59e0b; color: #000; }
-    .keno-cell.hit { background: #22c55e; color: #000; }
-
-    /* Bingo */
-    .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px auto; max-width: 280px; }
-    .bingo-cell { background: #0f172a; aspect-ratio: 1; display: flex; justify-content: center; align-items: center; border-radius: 8px; font-weight: bold; font-size: 14px; border: 1px solid #334155; }
-    .bingo-cell.marked { background: #22c55e; color: #000; }
-    .drawn-balls { font-size: 12px; color: #cbd5e1; margin: 8px 0; min-height: 18px; word-break: break-word; }
+    .btn-warn { background: #f59e0b; color: #000; }
+    .status { margin-top: 10px; font-size: 14px; min-height: 20px; color: #cbd5e1; text-align: center; font-weight: 500; }
+    .aviator-screen { height: 160px; background: #020617; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #334155; }
+    .multiplier { font-size: 42px; font-weight: 800; color: #22c55e; }
+    .multiplier.crashed { color: #ef4444; }
+    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: #020617; padding: 16px; border-radius: 12px; border: 1px solid #334155; text-align: center; }
+    .reel { font-size: 44px; background: #1e293b; padding: 16px 0; border-radius: 10px; border: 1px solid #475569; }
+    .keno-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    .keno-cell { background: #0f172a; border: 1px solid #334155; padding: 10px 0; text-align: center; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    .keno-cell.selected { background: #3b82f6; border-color: #93c5fd; color: #fff; }
+    .keno-cell.hit { background: #22c55e !important; border-color: #86efac; color: #000; }
+    .keno-cell.miss { background: #ef4444 !important; opacity: 0.7; }
+    .bingo-header { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; font-weight: 800; color: #38bdf8; margin-bottom: 6px; }
+    .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .bingo-cell { background: #0f172a; border: 1px solid #334155; padding: 12px 0; text-align: center; border-radius: 8px; font-weight: bold; font-size: 15px; }
+    .bingo-cell.marked { background: #22c55e; color: #000; border-color: #86efac; }
+    .drawn-balls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; max-height: 60px; overflow-y: auto; background: #020617; padding: 6px; border-radius: 8px; }
+    .ball { background: #334155; color: #fff; font-size: 11px; padding: 3px 6px; border-radius: 99px; font-weight: bold; }
   </style>
 </head>
 <body>
-
   <div class="header">
-    <div id="playerName">Player</div>
-    <div class="balance-box">🪙 <span id="balance">1000</span></div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="switchGame('aviator', this)">✈️ Aviator</button>
-    <button class="tab" onclick="switchGame('slots', this)">🎰 Slots</button>
-    <button class="tab" onclick="switchGame('keno', this)">🎱 Keno</button>
-    <button class="tab" onclick="switchGame('bingo', this)">🎫 Bingo</button>
-  </div>
-
-  <!-- AVIATOR -->
-  <div id="aviator" class="game-panel active">
-    <div class="aviator-screen">
-      <div style="font-size: 28px;" id="planeIcon">✈️</div>
-      <div class="multiplier" id="aviatorMult">1.00x</div>
-    </div>
-    <div class="bet-bar">
-      <span>Bet:</span>
-      <input type="number" id="aviatorBet" value="50" min="10" />
-    </div>
-    <button class="btn" id="aviatorBtn" onclick="handleAviator()">Place Bet</button>
-    <div class="status" id="aviatorStatus">Cash out before the plane flies away!</div>
-  </div>
-
-  <!-- SLOTS -->
-  <div id="slots" class="game-panel">
-    <h3>Lucky 777 Slots</h3>
-    <div class="reels">
-      <div class="reel" id="r1">🍒</div>
-      <div class="reel" id="r2">🍋</div>
-      <div class="reel" id="r3">💎</div>
-    </div>
-    <div class="bet-bar">
-      <span>Bet:</span>
-      <input type="number" id="slotBet" value="50" min="10" />
-    </div>
-    <button class="btn" id="slotBtn" onclick="spinSlots()">Spin</button>
-    <div class="status" id="slotStatus">Match 2 (2x) or 3 symbols (5x–10x)!</div>
-  </div>
-
-  <!-- KENO -->
-  <div id="keno" class="game-panel">
-    <h3>Pick up to 5 Numbers (1–20)</h3>
-    <div class="keno-grid" id="kenoGrid"></div>
-    <div class="bet-bar">
-      <span>Bet:</span>
-      <input type="number" id="kenoBet" value="50" min="10" />
-    </div>
-    <button class="btn" onclick="playKeno()">Draw Numbers</button>
-    <div class="status" id="kenoStatus">Select 1 to 5 numbers above</div>
-  </div>
-
-  <!-- BINGO -->
-  <div id="bingo" class="game-panel">
-    <h3>Quick 5x5 Bingo</h3>
-    <div class="bingo-grid" id="bingoGrid"></div>
-    <div class="drawn-balls" id="bingoBalls">Press Start to generate card & draw 15 balls</div>
-    <div class="bet-bar">
-      <span>Bet:</span>
-      <input type="number" id="bingoBet" value="50" min="10" />
-    </div>
-    <button class="btn" onclick="playBingo()">Buy Card & Play</button>
-    <div class="status" id="bingoStatus">Complete any row, column, or diagonal to win 4x!</div>
-  </div>
-
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      document.getElementById("playerName").innerText = "👤 " + tg.initDataUnsafe.user.first_name;
-    }
-
-    let balance = 1000;
-    function updateBalance(amount) {
-      balance += amount;
-      document.getElementById("balance").innerText = Math.floor(balance);
-    }
-
-    function switchGame(id, btn) {
-      document.querySelectorAll(".game-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      btn.classList.add("active");
-    }
-
-    // --- 1. AVIATOR ---
-    let aviatorState = "idle"; // idle | flying
-    let currentMult = 1.00;
-    let crashPoint = 1.00;
-    let currentAviatorBet = 0;
-    let aviatorTimer = null;
-
-    function handleAviator() {
-      const btn = document.getElementById("aviatorBtn");
-      const status = document.getElementById("aviatorStatus");
-      const multEl = document.getElementById("aviatorMult");
-
-      if (aviatorState === "idle") {
-        const bet = Number(document.getElementById("aviatorBet").value);
-        if (bet < 10 || bet > balance) { status.innerText = "Invalid bet amount!"; return; }
-        updateBalance(-bet);
-        currentAviatorBet = bet;
-        currentMult = 1.00;
-        // Generate random crash point (house edge ~5%)
-        crashPoint = Math.max(1.01, (0.95 / (1 - Math.random())).toFixed(2));
-        aviatorState = "flying";
-        multEl.classList.remove("crashed");
-        document.getElementById("planeIcon").innerText = "🛫";
-        btn.innerText = "Cash Out";
-        btn.classList.add("btn-cashout");
-        status.innerText = "Flying...";
-
-        aviatorTimer = setInterval(() => {
-          currentMult = +(currentMult + 0.04 * currentMult).toFixed(2);
-          multEl.innerText = currentMult.toFixed(2) + "x";
-          btn.innerText = "Cash Out (" + Math.floor(currentAviatorBet * currentMult) + ")";
-
-          if (currentMult >= crashPoint) {
-            clearInterval(aviatorTimer);
-            aviatorState = "idle";
-            multEl.innerText = crashPoint + "x";
-            multEl.classList.add("crashed");
-            document.getElementById("planeIcon").innerText = "💥";
-            btn.innerText = "Place Bet";
-            btn.classList.remove("btn-cashout");
-            status.innerText = "Flew away at " + crashPoint + "x! You lost.";
-          }
-        }, 100);
-      } else if (aviatorState === "flying") {
-        clearInterval(aviatorTimer);
-        aviatorState = "idle";
-        const win = Math.floor(currentAviatorBet * currentMult);
-        updateBalance(win);
-        btn.innerText = "Place Bet";
-        btn.classList.remove("btn-cashout");
-        status.innerText = "Cashed out at " + currentMult.toFixed(2) + "x! Won " + win + " 🪙";
-      }
-    }
-
-    // --- 2. SLOTS ---
-    const symbols = ["🍒", "🍋", "🍇", "🔔", "💎", "7️⃣"];
-    function spinSlots() {
-      const bet = Number(document.getElementById("slotBet").value);
-      const status = document.getElementById("slotStatus");
-      if (bet < 10 || bet > balance) { status.innerText = "Invalid bet amount!"; return; }
-      updateBalance(-bet);
-      document.getElementById("slotBtn").disabled = true;
-
-      let ticks = 0;
-      const spinInterval = setInterval(() => {
-        document.getElementById("r1").innerText = symbols[Math.floor(Math.random() * symbols.length)];
-        document.getElementById("r2").innerText = symbols[Math.floor(Math.random() * symbols.length)];
-        document.getElementById("r3").innerText = symbols[Math.floor(Math.random() * symbols.length)];
-        ticks++;
-        if (ticks > 12) {
-          clearInterval(spinInterval);
-          const s1 = document.getElementById("r1").innerText;
-          const s2 = document.getElementById("r2").innerText;
-
-<script>
-  if (window.Telegram && window.Telegram.WebApp) {
-    window.Telegram.WebApp.ready();
-    window.Telegram.WebApp.expand();
-  }
-  let balance = parseInt(localStorage.getItem('casino_bal')) || 1000;
-  function updateBalance(amount) {
-    balance += amount;
-    localStorage.setItem('casino_bal', balance);
-    document.getElementById('balance').innerText = balance;
-  }
-  function resetBalance() { balance = 1000; updateBalance(0); }
-  updateBalance(0);
-
-  function switchTab(id, btn) {
-    document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-  }
-
-  let aviatorRunning = false, aviatorMult = 1.0, aviatorInterval, crashPoint = 1.0, currentAviatorBet = 0;
-  function handleAviator() {
-    const btn = document.getElementById('aviator-btn'), msg = document.getElementById('aviator-msg'), multEl = document.getElementById('multiplier'), plane = document.getElementById('plane');
-    if (!aviatorRunning) {
-      const bet = parseInt(document.getElementById('aviator-bet').value);
-      if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
-      updateBalance(-bet); currentAviatorBet = bet; aviatorRunning = true; aviatorMult = 1.00;
-      crashPoint = (Math.random() < 0.15) ? 1.02 : (1 + Math.random() * 4.5).toFixed(2);
-      multEl.classList.remove('crashed'); btn.innerText = "Cash Out"; btn.classList.add('cashout-btn'); msg.innerText = "Flying...";
-      aviatorInterval = setInterval(() => {
-        aviatorMult = +(aviatorMult + 0.03 * aviatorMult).toFixed(2);
-        multEl.innerText = aviatorMult.toFixed(2) + "x";
-        plane.style.transform = `translate(${Math.min(aviatorMult * 15, 90)}px, -${Math.min(aviatorMult * 8, 40)}px)`;
-        if (aviatorMult >= crashPoint) {
-          clearInterval(aviatorInterval); aviatorRunning = false; multEl.classList.add('crashed');
-          multEl.innerText = "CRASH @ " + aviatorMult.toFixed(2) + "x"; plane.style.transform = "translate(0,0)";
-          btn.innerText = "Bet"; btn.classList.remove('cashout-btn'); msg.innerText = "You lost " + currentAviatorBet;
-        }
-      }, 100);
-    } else {
-      clearInterval(aviatorInterval); aviatorRunning = false;
-      const win = Math.floor(currentAviatorBet * aviatorMult); updateBalance(win);
-      plane.style.transform = "translate(0,0)"; btn.innerText = "Bet"; btn.classList.remove('cashout-btn');
-      msg.innerText = `Cashed out at ${aviatorMult.toFixed(2)}x! Won +${win}`;
-    }
-  }
-
-  const symbols = new Array("🍒", "🍋", "🍉", "🔔", "⭐", "💎");
-  function spinSlots() {
-    const bet = parseInt(document.getElementById('slots-bet').value), msg = document.getElementById('slots-msg');
-    if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
-    updateBalance(-bet);
-    const btn = document.getElementById('slots-btn'); btn.disabled = true; msg.innerText = "Spinning...";
-    let ticks = 0;
-    const spinAnim = setInterval(() => {
-      document.getElementById('reel1').innerText = symbols.at(Math.floor(Math.random() * symbols.length));
-      document.getElementById('reel2').innerText = symbols.at(Math.floor(Math.random() * symbols.length));
-      document.getElementById('reel3').innerText = symbols.at(Math.floor(Math.random() * symbols.length));
-      ticks++;
-      if (ticks > 12) {
-        clearInterval(spinAnim);
-        const r1 = document.getElementById('reel1').innerText, r2 = document.getElementById('reel2').innerText, r3 = document.getElementById('reel3').innerText;
-        if (r1 === r2 && r2 === r3) { const win = bet * 10; updateBalance(win); msg.innerText = `JACKPOT! Won +${win}`; }
-        else if (r1 === r2 || r2 === r3 || r1 === r3) { const win = bet * 2; updateBalance(win); msg.innerText = `Pair! Won +${win}`; }
-        else { msg.innerText = "No match. Try again!"; }
-        btn.disabled = false;
-      }
-    }, 80);
-  }
-
-  let selectedKeno = new Array();
-  const kenoGrid = document.getElementById('keno-grid');
-  for (let i = 1; i <= 20; i++) {
-    const div = document.createElement('div'); div.className = 'keno-num'; div.innerText = i;
-    div.onclick = () => {
-      div.classList.remove('hit', 'miss');
-      if (selectedKeno.includes(i)) { selectedKeno = selectedKeno.filter(n => n !== i); div.classList.remove('selected'); }
-      else if (selectedKeno.length < 5) { selectedKeno.push(i); div.classList.add('selected'); }
-    };
-    kenoGrid.appendChild(div);
-  }
-  function playKeno() {
-    const bet = parseInt(document.getElementById('keno-bet').value), msg = document.getElementById('keno-msg');
-    if (selectedKeno.length === 0) { msg.innerText = "Pick at least 1 number!"; return; }
-    if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
-    updateBalance(-bet);
-    document.querySelectorAll('.keno-num').forEach(el => el.classList.remove('hit', 'miss'));
-    let drawn = new Array();
-    while (drawn.length < 5) { let r = Math.floor(Math.random() * 20) + 1; if (!drawn.includes(r)) drawn.push(r); }
-    let hits = 0;
-    document.querySelectorAll('.keno-num').forEach(el => {
-      const num = parseInt(el.innerText);
-      if (drawn.includes(num)) { if (selectedKeno.includes(num)) { el.classList.add('hit'); hits++; } else { el.classList.add('miss'); } }
-    });
-    const mults = new Array(0, 1.5, 3, 6, 15, 50);
-    const win = Math.floor(bet * mults.at(hits));
-    if (win > 0) { updateBalance(win); msg.innerText = `${hits} Hits! Won +${win}`; }
-    else { msg.innerText = `${hits} Hits. Better luck next time!`; }
-  }
-
-  function generateBingoCard() {
-    let nums = new Array();
-    while (nums.length < 25) { let r = Math.floor(Math.random() * 50) + 1; if (!nums.includes(r)) nums.push(r); }
-    nums.splice(12, 1, "FREE"); return nums;
-  }
-  function renderBingo(card, drawn) {
-    if (!drawn) drawn = new Array();
-    const grid = document.getElementById('bingo-grid'); grid.innerHTML = '';
-    card.forEach(val => {
-      const cell = document.createElement('div'); cell.className = 'bingo-cell'; cell.innerText = val;
-      if (val === "FREE" || drawn.includes(val)) cell.classList.add('marked');
-      grid.appendChild(cell);
-    });
-  }
-  renderBingo(generateBingoCard());
-  function playBingo() {
-    const bet = parseInt(document.getElementById('bingo-bet').value), msg = document.getElementById('bingo-msg');
-    if (isNaN(bet) || bet < 10 || bet > balance) { msg.innerText = "Invalid bet!"; return; }
-    updateBalance(-bet);
-    const card = generateBingoCard();
-    let drawn = new Array();
-    while (drawn.length < 22) { let r = Math.floor(Math.random() * 50) + 1; if (!drawn.includes(r)) drawn.push(r); }
-    renderBingo(card, drawn);
-    document.getElementById('drawn-balls').innerHTML = drawn.map(n => `<span class="ball">${n}</span>`).join('');
-    const marked = card.map(v => v === "FREE" || drawn.includes(v));
-    const lines = new Array(
-      new Array(0,1,2,3,4), new Array(5,6,7,8,9), new Array(10,11,12,13,14), new Array(15,16,17,18,19), new Array(20,21,22,23,24),
-      new Array(0,5,10,15,20), new Array(1,6,11,16,21), new Array(2,7,12,17,22), new Array(3,8,13,18,23), new Array(4,9,14,19,24),
-      new Array(0,6,12,18,24), new Array(4,8,12,16,20)
-    );
-    if (lines.some(line => line.every(idx => marked.at(idx)))) {
-      const win = bet * 5; updateBalance(win); msg.innerText = `BINGO! You won +${win}!`;
-    } else { msg.innerText = "No Bingo line this draw."; }
-  }
-</script>
-</body>
-</html><body>
-
-  <div class="header">
-    <div>🎰 <strong>Mini Casino</strong></div>
+    <div>🎰 <strong>Ifnan Bet</strong></div>
     <div class="balance-box">💰 <span id="balance">1000</span></div>
   </div>
-
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('bingo', this)">🎱 Bingo</button>
     <button class="tab-btn" onclick="switchTab('aviator', this)">✈️ Aviator</button>
     <button class="tab-btn" onclick="switchTab('slots', this)">🍒 Slots</button>
     <button class="tab-btn" onclick="switchTab('keno', this)">🔢 Keno</button>
   </div>
-
-  <!-- BINGO -->
   <div id="bingo" class="game-section active">
-    <div class="bingo-header">
-      <div>B</div><div>I</div><div>N</div><div>G</div><div>O</div>
-    </div>
+    <div class="bingo-header"><div>B</div><div>I</div><div>N</div><div>G</div><div>O</div></div>
     <div id="bingo-grid" class="bingo-grid"></div>
     <div class="controls">
       <input type="number" id="bingo-bet" value="50" min="10" />
@@ -371,8 +60,6 @@
     <div id="bingo-status" class="status">Get 5 in a row, column, or diagonal to win 5x!</div>
     <div id="bingo-balls" class="drawn-balls"></div>
   </div>
-
-  <!-- AVIATOR -->
   <div id="aviator" class="game-section">
     <div class="aviator-screen">
       <div id="aviator-mult" class="multiplier">1.00x</div>
@@ -384,8 +71,6 @@
     </div>
     <div id="aviator-status" class="status">Cash out before the plane flies away!</div>
   </div>
-
-  <!-- SLOTS -->
   <div id="slots" class="game-section">
     <div class="slots-grid">
       <div id="reel1" class="reel">🍒</div>
@@ -398,8 +83,6 @@
     </div>
     <div id="slots-status" class="status">Match 3 symbols for 10x, or 2 for 2x!</div>
   </div>
-
-  <!-- KENO -->
   <div id="keno" class="game-section">
     <div id="keno-grid" class="keno-grid"></div>
     <div class="controls">
@@ -408,14 +91,9 @@
     </div>
     <div id="keno-status" class="status">Pick up to 5 numbers (1–25).</div>
   </div>
-
   <script>
-    // Safe Telegram WebApp initialization
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
     let balance = 1000;
     function updateBalance(amount) {
@@ -430,10 +108,7 @@
       btn.classList.add('active');
     }
 
-    // ================= BINGO =================
-    let bingoCard = [];
-    let bingoInterval = null;
-
+    let bingoCard = [], bingoInterval = null;
     function generateBingoCard() {
       const grid = document.getElementById('bingo-grid');
       grid.innerHTML = '';
@@ -447,7 +122,6 @@
         }
         return nums;
       });
-
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
           const idx = r * 5 + c;
@@ -476,10 +150,7 @@
     function playBingo() {
       if (bingoInterval) return;
       const bet = Number(document.getElementById('bingo-bet').value);
-      if (bet < 10 || bet > balance) {
-        document.getElementById('bingo-status').textContent = 'Invalid bet amount!';
-        return;
-      }
+      if (bet < 10 || bet > balance) { document.getElementById('bingo-status').textContent = 'Invalid bet amount!'; return; }
       updateBalance(-bet);
       generateBingoCard();
       const ballsDiv = document.getElementById('bingo-balls');
@@ -487,114 +158,71 @@
       const btn = document.getElementById('bingo-btn');
       btn.disabled = true;
       document.getElementById('bingo-status').textContent = 'Drawing numbers...';
-
       const pool = Array.from({length: 75}, (_, i) => i + 1).sort(() => Math.random() - 0.5);
       let drawnCount = 0;
-      const maxDraws = 35;
-
       bingoInterval = setInterval(() => {
         const num = pool[drawnCount++];
         const ball = document.createElement('span');
         ball.className = 'ball';
         ball.textContent = num;
         ballsDiv.prepend(ball);
-
         bingoCard.forEach((cell, idx) => {
-          if (cell.val === num) {
-            cell.marked = true;
-            document.getElementById('bcell-' + idx).classList.add('marked');
-          }
+          if (cell.val === num) { cell.marked = true; document.getElementById('bcell-' + idx).classList.add('marked'); }
         });
-
         if (checkBingoWin()) {
-          clearInterval(bingoInterval);
-          bingoInterval = null;
-          const win = bet * 5;
-          updateBalance(win);
+          clearInterval(bingoInterval); bingoInterval = null;
+          const win = bet * 5; updateBalance(win);
           document.getElementById('bingo-status').textContent = `🎉 BINGO! You won ${win}!`;
           btn.disabled = false;
-        } else if (drawnCount >= maxDraws) {
-          clearInterval(bingoInterval);
-          bingoInterval = null;
+        } else if (drawnCount >= 35) {
+          clearInterval(bingoInterval); bingoInterval = null;
           document.getElementById('bingo-status').textContent = 'No Bingo in 35 balls. Try again!';
           btn.disabled = false;
         }
       }, 250);
     }
 
-    // ================= AVIATOR =================
-    let aviatorState = 'idle';
-    let aviatorMult = 1.00;
-    let aviatorCrash = 1.00;
-    let aviatorBet = 0;
-    let aviatorTimer = null;
-
+    let aviatorState = 'idle', aviatorMult = 1.00, aviatorCrash = 1.00, aviatorBet = 0, aviatorTimer = null;
     function handleAviator() {
       const btn = document.getElementById('aviator-btn');
       const multEl = document.getElementById('aviator-mult');
       const subEl = document.getElementById('aviator-sub');
       const statusEl = document.getElementById('aviator-status');
-
       if (aviatorState === 'idle') {
         const bet = Number(document.getElementById('aviator-bet').value);
-        if (bet < 10 || bet > balance) {
-          statusEl.textContent = 'Invalid bet amount!';
-          return;
-        }
-        aviatorBet = bet;
-        updateBalance(-bet);
-        aviatorState = 'flying';
-        aviatorMult = 1.00;
+        if (bet < 10 || bet > balance) { statusEl.textContent = 'Invalid bet amount!'; return; }
+        aviatorBet = bet; updateBalance(-bet);
+        aviatorState = 'flying'; aviatorMult = 1.00;
         aviatorCrash = Math.random() < 0.15 ? 1.00 : (1 + Math.random() * 4.5);
-
-        multEl.classList.remove('crashed');
-        subEl.textContent = 'Flying...';
-        btn.textContent = 'Cash Out';
-        btn.classList.add('btn-warn');
+        multEl.classList.remove('crashed'); subEl.textContent = 'Flying...';
+        btn.textContent = 'Cash Out'; btn.classList.add('btn-warn');
         statusEl.textContent = 'Tap Cash Out before it crashes!';
-
         aviatorTimer = setInterval(() => {
           aviatorMult += 0.04;
           multEl.textContent = aviatorMult.toFixed(2) + 'x';
           btn.textContent = `Cash Out (${Math.floor(aviatorBet * aviatorMult)})`;
-
           if (aviatorMult >= aviatorCrash) {
-            clearInterval(aviatorTimer);
-            aviatorState = 'idle';
-            multEl.textContent = aviatorCrash.toFixed(2) + 'x';
-            multEl.classList.add('crashed');
-            subEl.textContent = 'FLEW AWAY!';
-            btn.textContent = 'Bet & Fly';
-            btn.classList.remove('btn-warn');
+            clearInterval(aviatorTimer); aviatorState = 'idle';
+            multEl.textContent = aviatorCrash.toFixed(2) + 'x'; multEl.classList.add('crashed');
+            subEl.textContent = 'FLEW AWAY!'; btn.textContent = 'Bet & Fly'; btn.classList.remove('btn-warn');
             statusEl.textContent = `💥 Crashed at ${aviatorCrash.toFixed(2)}x!`;
           }
         }, 100);
       } else if (aviatorState === 'flying') {
-        clearInterval(aviatorTimer);
-        aviatorState = 'idle';
-        const win = Math.floor(aviatorBet * aviatorMult);
-        updateBalance(win);
-        subEl.textContent = 'Cashed out safely!';
-        btn.textContent = 'Bet & Fly';
-        btn.classList.remove('btn-warn');
+        clearInterval(aviatorTimer); aviatorState = 'idle';
+        const win = Math.floor(aviatorBet * aviatorMult); updateBalance(win);
+        subEl.textContent = 'Cashed out safely!'; btn.textContent = 'Bet & Fly'; btn.classList.remove('btn-warn');
         statusEl.textContent = `✅ Cashed out at ${aviatorMult.toFixed(2)}x! Won ${win}!`;
       }
     }
 
-    // ================= SLOTS =================
     const symbols = ['🍒', '🍋', '🍇', '🔔', '💎', '7️⃣'];
     function spinSlots() {
       const bet = Number(document.getElementById('slots-bet').value);
       const statusEl = document.getElementById('slots-status');
-      if (bet < 10 || bet > balance) {
-        statusEl.textContent = 'Invalid bet amount!';
-        return;
-      }
+      if (bet < 10 || bet > balance) { statusEl.textContent = 'Invalid bet amount!'; return; }
       updateBalance(-bet);
-      const btn = document.getElementById('slots-btn');
-      btn.disabled = true;
-      statusEl.textContent = 'Spinning...';
-
+      const btn = document.getElementById('slots-btn'); btn.disabled = true; statusEl.textContent = 'Spinning...';
       let ticks = 0;
       const spinTimer = setInterval(() => {
         const r1 = symbols[Math.floor(Math.random() * symbols.length)];
@@ -604,9 +232,47 @@
         document.getElementById('reel2').textContent = r2;
         document.getElementById('reel3').textContent = r3;
         ticks++;
-
         if (ticks >= 12) {
-          clearInterval(spinTimer);
-          btn.disabled = false;
-          if (r1 === r2 && r2 === r3) {
-            const win = bet * 10;
+          clearInterval(spinTimer); btn.disabled = false;
+          if (r1 === r2 && r2 === r3) { const win = bet * 10; updateBalance(win); statusEl.textContent = `🎉 JACKPOT! 3x ${r1} — Won ${win}!`; }
+          else if (r1 === r2 || r2 === r3 || r1 === r3) { const win = bet * 2; updateBalance(win); statusEl.textContent = `✨ Pair matched! Won ${win}!`; }
+          else { statusEl.textContent = 'No match. Spin again!'; }
+        }
+      }, 80);
+    }
+
+    let kenoSelected = [];
+    const kenoGrid = document.getElementById('keno-grid');
+    for (let i = 1; i <= 25; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'keno-cell'; cell.id = 'kcell-' + i; cell.textContent = i;
+      cell.onclick = () => {
+        document.querySelectorAll('.keno-cell').forEach(c => c.classList.remove('hit', 'miss'));
+        if (kenoSelected.includes(i)) { kenoSelected = kenoSelected.filter(n => n !== i); cell.classList.remove('selected'); }
+        else if (kenoSelected.length < 5) { kenoSelected.push(i); cell.classList.add('selected'); }
+      };
+      kenoGrid.appendChild(cell);
+    }
+
+    function playKeno() {
+      const bet = Number(document.getElementById('keno-bet').value);
+      const statusEl = document.getElementById('keno-status');
+      if (kenoSelected.length === 0) { statusEl.textContent = 'Select 1 to 5 numbers first!'; return; }
+      if (bet < 10 || bet > balance) { statusEl.textContent = 'Invalid bet amount!'; return; }
+      updateBalance(-bet);
+      document.querySelectorAll('.keno-cell').forEach(c => c.classList.remove('hit', 'miss'));
+      const drawn = [];
+      while (drawn.length < 8) { const n = Math.floor(Math.random() * 25) + 1; if (!drawn.includes(n)) drawn.push(n); }
+      let hits = 0;
+      drawn.forEach(n => {
+        const cell = document.getElementById('kcell-' + n);
+        if (kenoSelected.includes(n)) { hits++; cell.classList.add('hit'); } else { cell.classList.add('miss'); }
+      });
+      const multipliers = [0, 1.5, 3, 6, 12, 25];
+      const win = Math.floor(bet * multipliers[hits]);
+      if (win > 0) { updateBalance(win); statusEl.textContent = `🎯 ${hits} hit(s)! Won ${win}!`; }
+      else { statusEl.textContent = `0 hits. Try again!`; }
+    }
+  </script>
+</body>
+</html>
